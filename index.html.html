@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SPPIS — Student Performance Prediction & Intervention System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@300;400;500;600&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy:   #0D2240;
+    --navy2:  #163356;
+    --gold:   #C9A227;
+    --gold2:  #E8BC40;
+    --green:  #1A6B3C;
+    --green2: #228B50;
+    --red:    #9B2226;
+    --red2:   #BC2D31;
+    --amber:  #B85C00;
+    --amber2: #D97706;
+    --bg:     #F4F1EA;
+    --white:  #FDFCF8;
+    --muted:  #7A7060;
+    --border: #D8D0C0;
+    --card:   #FFFFFF;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--bg);
+    color: var(--navy);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--navy);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold2) 50%, var(--gold) 100%);
+  }
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 36px 24px 32px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .header-crest {
+    width: 72px; height: 72px;
+    border-radius: 4px;
+    border: 2px solid rgba(201,162,39,0.4);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(201,162,39,0.08);
+    font-size: 32px;
+  }
+  .header-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--white);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .header-text h1 span { color: var(--gold2); }
+  .header-text p {
+    margin-top: 6px;
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.55);
+    font-weight: 300;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .header-badge {
+    margin-left: auto;
+    background: rgba(201,162,39,0.15);
+    border: 1px solid rgba(201,162,39,0.35);
+    border-radius: 4px;
+    padding: 8px 16px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .header-badge span {
+    display: block;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--gold2);
+    line-height: 1;
+  }
+  .header-badge small {
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── LAYOUT ── */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  /* ── FORMULA CARD ── */
+  .formula-card {
+    grid-column: 1 / -1;
+    background: var(--navy2);
+    border-radius: 8px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-left: 4px solid var(--gold);
+  }
+  .formula-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold2);
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .formula-eq {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.9);
+    line-height: 1.6;
+  }
+  .formula-eq strong { color: var(--gold2); }
+
+  /* ── SECTION CARD ── */
+  .card {
+    background: var(--card);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .card-header {
+    background: var(--navy);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--white);
+    font-weight: 600;
+  }
+  .card-header .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    flex-shrink: 0;
+  }
+  .card-body { padding: 20px; }
+
+  /* ── INPUTS ── */
+  .var-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .var-group label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--navy);
+    letter-spacing: 0.04em;
+    margin-bottom: 5px;
+  }
+  .var-group label span {
+    font-family: 'Source Code Pro', monospace;
+    color: var(--navy2);
+    background: #EEF2F7;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 0.78rem;
+    margin-right: 4px;
+  }
+  .var-group .sub {
+    font-size: 0.68rem;
+    color: var(--muted);
+    font-weight: 300;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .input-wrap {
+    position: relative;
+  }
+  .input-wrap input[type=range] {
+    width: 100%;
+    height: 4px;
+    -webkit-appearance: none;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+    margin-bottom: 4px;
+  }
+  .input-wrap input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--navy);
+    border: 2px solid var(--gold);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .input-wrap input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  .val-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .val-display input[type=number] {
+    width: 60px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--navy);
+    text-align: center;
+    outline: none;
+    background: var(--white);
+    transition: border-color 0.2s;
+  }
+  .val-display input[type=number]:focus { border-color: var(--navy); }
+  .val-display .range-hint {
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  /* ── CALCULATE BUTTON ── */
+  .btn-row {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+  }
+  button.calc {
+    width: 100%;
+    padding: 14px;
+    background: var(--navy);
+    color: var(--white);
+    border: none;
+    border-radius: 6px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    border-bottom: 3px solid var(--gold);
+    position: relative;
+    overflow: hidden;
+  }
+  button.calc::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 60%);
+  }
+  button.calc:hover { background: var(--navy2); transform: translateY(-1px); }
+  button.calc:active { transform: translateY(0); }
+
+  /* ── RESULT CARD ── */
+  .result-card {
+    grid-column: 1 / -1;
+    display: none;
+    animation: fadeUp 0.35s ease;
+  }
+  .result-card.visible { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .result-inner {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid var(--result-color, var(--navy));
+  }
+  .result-top {
+    background: var(--result-color, var(--navy));
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .rs-circle {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    border: 3px solid rgba(255,255,255,0.4);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .rs-circle .rs-val {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: white;
+    line-height: 1;
+  }
+  .rs-circle .rs-lbl {
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .result-title h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: white;
+  }
+  .result-title p {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.7);
+    margin-top: 4px;
+  }
+  .result-breakdown {
+    background: var(--white);
+    padding: 20px 24px;
+    border-top: 1px solid rgba(0,0,0,0.08);
+  }
+  .breakdown-title {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .breakdown-bars { display: flex; flex-direction: column; gap: 8px; }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 50px;
+    align-items: center;
+    gap: 10px;
+  }
+  .bar-row .blabel {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.72rem;
+    color: var(--navy);
+    font-weight: 600;
+  }
+  .bar-track {
+    height: 8px;
+    background: #EEE;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--result-color, var(--navy));
+    transition: width 0.6s ease;
+    opacity: 0.75;
+  }
+  .bar-row .bval {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  /* ── INTERVENTION ── */
+  .intervention-card { grid-column: 1 / -1; display: none; }
+  .intervention-card.visible { display: block; }
+  .intervention-body { padding: 20px; }
+  .tier { margin-bottom: 16px; }
+  .tier:last-child { margin-bottom: 0; }
+  .tier-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+  .tier-label.immediate { background: #FEE2E2; color: #991B1B; }
+  .tier-label.short    { background: #FEF3C7; color: #92400E; }
+  .tier-label.monitor  { background: #D1FAE5; color: #065F46; }
+  .tier ul { padding-left: 0; list-style: none; }
+  .tier ul li {
+    padding: 6px 0 6px 20px;
+    position: relative;
+    font-size: 0.88rem;
+    color: #333;
+    border-bottom: 1px solid #F5F5F5;
+    line-height: 1.45;
+  }
+  .tier ul li:last-child { border-bottom: none; }
+  .tier ul li::before {
+    content: '›';
+    position: absolute;
+    left: 4px;
+    color: var(--result-color, var(--navy));
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  /* ── THRESHOLD GUIDE ── */
+  .threshold-guide {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 12px;
+  }
+  .threshold-item {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    border-top: 3px solid var(--tc);
+  }
+  .threshold-item .tc-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--tc);
+  }
+  .threshold-item .tc-range {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin: 4px 0 2px;
+  }
+  .threshold-item .tc-desc {
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 16px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    background: var(--white);
+  }
+  footer strong { color: var(--navy); }
+
+  @media (max-width: 640px) {
+    main { grid-template-columns: 1fr; padding: 16px 16px 48px; }
+    .formula-card { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .var-grid { grid-template-columns: 1fr; }
+    .threshold-guide { flex-direction: column; }
+    .header-badge { display: none; }
+    .header-text h1 { font-size: 1.35rem; }
+    .bar-row { grid-template-columns: 90px 1fr 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-crest">🎓</div>
+    <div class="header-text">
+      <h1>SPPIS <span>·</span> Student Performance Prediction</h1>
+      <p>Great Zimbabwe University &nbsp;·&nbsp; Munhumutapa School of Business Sciences &nbsp;·&nbsp; Emmanuel Nyambi</p>
+    </div>
+    <div class="header-badge">
+      <span>6-VAR</span>
+      <small>RS Model</small>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Formula Banner -->
+  <div class="formula-card">
+    <div class="formula-label">RS Formula</div>
+    <div class="formula-eq">
+      <strong>RS</strong> = (0.20 × Q<sub>a</sub>) + (0.15 × A<sub>r</sub>) + (0.15 × S<sub>m</sub>) + (0.20 × P<sub>t</sub>) + (0.15 × M<sub>s</sub>) + (0.15 × E<sub>s</sub>)
+      &nbsp;&nbsp;|&nbsp;&nbsp; Σwᵢ = 1.00 &nbsp;&nbsp;|&nbsp;&nbsp; Scale: 0 – 100
+    </div>
+  </div>
+
+  <!-- Input Card -->
+  <div class="card" style="grid-column:1/-1">
+    <div class="card-header">
+      <div class="dot"></div>
+      <h2>Enter Student Variable Values</h2>
+    </div>
+    <div class="card-body">
+      <div class="var-grid">
+
+        <div class="var-group">
+          <label><span>Q<sub>a</sub></span> Quiz Average</label>
+          <span class="sub">Continuous assessment average (%)</span>
+          <div class="input-wrap">
+            <input type="range" id="qa" min="0" max="100" value="60" oninput="syncNum('qa','qa_n');autoCalc()"/>
+            <div class="val-display">
+              <input type="number" id="qa_n" min="0" max="100" value="60" oninput="syncRange('qa_n','qa');autoCalc()"/>
+              <span class="range-hint">weight: 0.20</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="var-group">
+          <label><span>A<sub>r</sub></span> Attendance Rate</label>
+          <span class="sub">Proportion of school days attended (%)</span>
+          <div class="input-wrap">
+            <input type="range" id="ar" min="0" max="100" value="70" oninput="syncNum('ar','ar_n');autoCalc()"/>
+            <div class="val-display">
+              <input type="number" id="ar_n" min="0" max="100" value="70" oninput="syncRange('ar_n','ar');autoCalc()"/>
+              <span class="range-hint">weight: 0.15</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="var-group">
+          <label><span>S<sub>m</sub></span> Study Material Access</label>
+          <span class="sub">LMS digital resource engagement (%)</span>
+          <div class="input-wrap">
+            <input type="range" id="sm" min="0" max="100" value="50" oninput="syncNum('sm','sm_n');autoCalc()"/>
+            <div class="val-display">
+              <input type="number" id="sm_n" min="0" max="100" value="50" oninput="syncRange('sm_n','sm');autoCalc()"/>
+              <span class="range-hint">weight: 0.15</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="var-group">
+          <label><span>P<sub>t</sub></span> Previous Term Average</label>
+          <span class="sub">Historical academic performance (%)</span>
+          <div class="input-wrap">
+            <input type="range" id="pt" min="0" max="100" value="62" oninput="syncNum('pt','pt_n');autoCalc()"/>
+            <div class="val-display">
+              <input type="number" id="pt_n" min="0" max="100" value="62" oninput="syncRange('pt_n','pt');autoCalc()"/>
+              <span class="range-hint">weight: 0.20</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="var-group">
+          <label><span>M<sub>s</sub></span> Mathematics Score</label>
+          <span class="sub">Subject-specific score in Mathematics (%)</span>
+          <div class="input-wrap">
+            <input type="range" id="ms" min="0" max="100" value="55" oninput="syncNum('ms','ms_n');autoCalc()"/>
+            <div class="val-display">
+              <input type="number" id="ms_n" min="0" max="100" value="55" oninput="syncRange('ms_n','ms');autoCalc()"/>
+              <span class="range-hint">weight: 0.15</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="var-group">
+          <label><span>E<sub>s</sub></span> English Score</label>
+          <span class="sub">Subject-specific score in English (%)</span>
+          <div class="input-wrap">
+            <input type="range" id="es" min="0" max="100" value="58" oninput="syncNum('es','es_n');autoCalc()"/>
+            <div class="val-display">
+              <input type="number" id="es_n" min="0" max="100" value="58" oninput="syncRange('es_n','es');autoCalc()"/>
+              <span class="range-hint">weight: 0.15</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="calc" onclick="calculate()">⟶ &nbsp; Calculate Risk Score</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Card -->
+  <div class="result-card" id="resultCard">
+    <div class="result-inner" id="resultInner">
+      <div class="result-top" id="resultTop">
+        <div class="rs-circle">
+          <div class="rs-val" id="rsVal">—</div>
+          <div class="rs-lbl">RS</div>
+        </div>
+        <div class="result-title">
+          <h3 id="catLabel">—</h3>
+          <p id="catDesc">—</p>
+        </div>
+      </div>
+      <div class="result-breakdown">
+        <div class="breakdown-title">Variable Contribution Breakdown</div>
+        <div class="breakdown-bars" id="breakdownBars"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Intervention Card -->
+  <div class="card intervention-card" id="interventionCard">
+    <div class="card-header">
+      <div class="dot"></div>
+      <h2>Intervention Recommendations</h2>
+    </div>
+    <div class="intervention-body" id="interventionBody"></div>
+  </div>
+
+  <!-- Threshold Guide -->
+  <div class="threshold-guide">
+    <div class="threshold-item" style="--tc:#BC2D31">
+      <div class="tc-label">High Risk</div>
+      <div class="tc-range">RS &lt; 45</div>
+      <div class="tc-desc">Immediate intervention required. Remedial support in M<sub>s</sub> and E<sub>s</sub>. Parent notification within 48 hrs.</div>
+    </div>
+    <div class="threshold-item" style="--tc:#D97706">
+      <div class="tc-label">Medium Risk</div>
+      <div class="tc-range">45 ≤ RS &lt; 65</div>
+      <div class="tc-desc">Structured monitoring and guided support. Peer mentoring and additional S<sub>m</sub> resources.</div>
+    </div>
+    <div class="threshold-item" style="--tc:#1A6B3C">
+      <div class="tc-label">Low Risk</div>
+      <div class="tc-range">RS ≥ 65</div>
+      <div class="tc-desc">Monthly tracking. Encouragement to maintain Q<sub>a</sub>, S<sub>m</sub>, and P<sub>t</sub> engagement levels.</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <strong>SPPIS</strong> — AI-Driven Student Performance Prediction &amp; Intervention System &nbsp;·&nbsp;
+  Developed by <strong>Emmanuel Nyambi</strong> &nbsp;·&nbsp;
+  Great Zimbabwe University &nbsp;·&nbsp; Certificate in AI in Business &nbsp;·&nbsp; April 2026
+</footer>
+
+<script>
+  const INTERVENTIONS = {
+    HIGH: {
+      color: '#BC2D31',
+      label: 'HIGH RISK',
+      desc: 'RS < 45  ·  Immediate intervention required',
+      tiers: [
+        {
+          cls: 'immediate', label: 'Immediate Actions (within 48 hours)',
+          items: [
+            'Enrol student in targeted remedial lessons for Mathematics (Ms) and English (Es) without delay.',
+            'Schedule a one-on-one teacher check-in to assess the student\'s understanding of current curriculum gaps.',
+            'Notify parent or guardian of the student\'s risk classification and the intervention plan in writing.',
+            'Conduct a supervised LMS session to re-establish Study Material Access (Sm) habits.'
+          ]
+        },
+        {
+          cls: 'short', label: 'Short-Term Support Plan (2–4 weeks)',
+          items: [
+            'Weekly one-on-one academic review sessions tracking changes in Qa, Ms, and Es.',
+            'Assign a peer mentor from the Low Risk cohort for collaborative study in Mathematics and English.',
+            'Set incremental Ms engagement targets (minimum 40% access per week) with teacher monitoring.',
+            'Provide structured catch-up exercises mapped specifically to the student\'s identified Ms and Es weak areas.'
+          ]
+        },
+        {
+          cls: 'monitor', label: 'End-of-Term Monitoring',
+          items: [
+            'Re-run RS calculation at the 6-week mark using updated Qa, Ar, Sm, Pt, Ms, and Es values.',
+            'If RS remains below 45, escalate to school counsellor and consider additional socio-economic support assessment.',
+            'Document all intervention actions for inclusion in the student\'s academic support record.'
+          ]
+        }
+      ]
+    },
+    MEDIUM: {
+      color: '#D97706',
+      label: 'MEDIUM RISK',
+      desc: '45 ≤ RS < 65  ·  Structured monitoring and support required',
+      tiers: [
+        {
+          cls: 'short', label: 'Structured Support Plan',
+          items: [
+            'Schedule bi-weekly performance reviews tracking all six variables, with particular focus on Ms and Es.',
+            'Provide guided access to additional LMS study materials (Sm) to increase digital engagement.',
+            'Pair the student with a Low Risk peer mentor for Mathematics and English subject support.',
+            'Assign subject-specific catch-up exercises in the identified weak-performance variable areas.'
+          ]
+        },
+        {
+          cls: 'immediate', label: 'Subject-Specific Actions',
+          items: [
+            'If Ms < 50%: Enrol in a structured Mathematics support group session twice per week.',
+            'If Es < 50%: Provide targeted reading and comprehension exercises to build English literacy foundations.',
+            'If Sm < 45%: Discuss LMS access barriers with student and create a supported digital engagement schedule.'
+          ]
+        },
+        {
+          cls: 'monitor', label: 'Monitoring Schedule',
+          items: [
+            'Re-run RS calculation at the 4-week mark to assess trajectory.',
+            'If RS drops below 45, escalate to High Risk protocol immediately.',
+            'If RS rises above 65, move to Low Risk monitoring and record the successful intervention.'
+          ]
+        }
+      ]
+    },
+    LOW: {
+      color: '#1A6B3C',
+      label: 'LOW RISK',
+      desc: 'RS ≥ 65  ·  Performing well — periodic tracking recommended',
+      tiers: [
+        {
+          cls: 'monitor', label: 'Monthly Monitoring',
+          items: [
+            'Conduct a monthly RS review to confirm continued Low Risk status across all six variables.',
+            'Recognise and acknowledge strong performance, particularly in Qa, Ms, and Pt, to maintain motivation.',
+            'Monitor for any significant drops in Ms (LMS engagement) or Ar (attendance) as early warning signals.'
+          ]
+        },
+        {
+          cls: 'short', label: 'Enrichment & Extension',
+          items: [
+            'Offer optional enrichment resources in Mathematics and English to support academic extension beyond the curriculum.',
+            'Consider assigning the student as a peer mentor for Medium Risk or High Risk classmates.',
+            'Encourage participation in competitions, academic clubs, or advanced assessment opportunities.'
+          ]
+        },
+        {
+          cls: 'immediate', label: 'Watch Points',
+          items: [
+            'If any single variable drops below 50%, flag for early review before the next RS calculation cycle.',
+            'Do not allow Low Risk status to result in reduced teacher engagement — consistent monitoring is essential.'
+          ]
+        }
+      ]
+    }
+  };
+
+  function syncNum(rangeId, numId) {
+    document.getElementById(numId).value = document.getElementById(rangeId).value;
+  }
+  function syncRange(numId, rangeId) {
+    let v = parseInt(document.getElementById(numId).value);
+    if (isNaN(v)) v = 0;
+    v = Math.max(0, Math.min(100, v));
+    document.getElementById(rangeId).value = v;
+    document.getElementById(numId).value = v;
+  }
+
+  let autoTimer;
+  function autoCalc() {
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(calculate, 300);
+  }
+
+  function getVal(id) {
+    return parseFloat(document.getElementById(id).value) || 0;
+  }
+
+  function calculate() {
+    const qa = getVal('qa'), ar = getVal('ar'), sm = getVal('sm');
+    const pt = getVal('pt'), ms = getVal('ms'), es = getVal('es');
+
+    const terms = [
+      { label: 'Q_a × 0.20', val: 0.20 * qa, raw: qa },
+      { label: 'A_r × 0.15', val: 0.15 * ar, raw: ar },
+      { label: 'S_m × 0.15', val: 0.15 * sm, raw: sm },
+      { label: 'P_t × 0.20', val: 0.20 * pt, raw: pt },
+      { label: 'M_s × 0.15', val: 0.15 * ms, raw: ms },
+      { label: 'E_s × 0.15', val: 0.15 * es, raw: es },
+    ];
+
+    const rs = terms.reduce((s, t) => s + t.val, 0);
+    const rsRounded = Math.round(rs * 100) / 100;
+
+    let cat = rs >= 65 ? 'LOW' : rs >= 45 ? 'MEDIUM' : 'HIGH';
+    const info = INTERVENTIONS[cat];
+
+    // Style result color
+    document.documentElement.style.setProperty('--result-color', info.color);
+    document.getElementById('resultInner').style.borderColor = info.color;
+    document.getElementById('resultTop').style.background = info.color;
+
+    // RS value
+    document.getElementById('rsVal').textContent = rsRounded.toFixed(1);
+    document.getElementById('catLabel').textContent = info.label;
+    document.getElementById('catDesc').textContent = info.desc;
+
+    // Breakdown bars
+    const container = document.getElementById('breakdownBars');
+    container.innerHTML = '';
+    terms.forEach(t => {
+      const pct = t.raw;
+      const row = document.createElement('div');
+      row.className = 'bar-row';
+      row.innerHTML = `
+        <div class="blabel">${t.label}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${info.color}"></div></div>
+        <div class="bval">${t.raw}%</div>`;
+      container.appendChild(row);
+    });
+
+    // Interventions
+    const intBody = document.getElementById('interventionBody');
+    intBody.innerHTML = '';
+    info.tiers.forEach(tier => {
+      const div = document.createElement('div');
+      div.className = 'tier';
+      div.innerHTML = `<div class="tier-label ${tier.cls}">${tier.label}</div>
+        <ul>${tier.items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+      intBody.appendChild(div);
+    });
+    document.getElementById('interventionCard').querySelector('.card-header .dot').style.background = info.color;
+
+    // Show cards
+    document.getElementById('resultCard').classList.add('visible');
+    document.getElementById('interventionCard').classList.add('visible');
+    document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // Run once on load with defaults
+  window.addEventListener('load', calculate);
+</script>
+</body>
+</html>
